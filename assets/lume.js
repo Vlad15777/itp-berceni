@@ -7,7 +7,7 @@ R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.CustomToneMapping;R.toneMappingE
 const cv=R.domElement;cv.setAttribute('aria-hidden','true');
 const C=h=>{const c=parseInt(h.slice(1),16);return new T.Vector3((c>>16)/255,(c>>8&255)/255,(c&255)/255)};
 /* patru momente: violet, răsărit, dimineață, apus. Pe rând: cer sus, cer mijloc, orizont, lumină, apă */
-const PAL=[['#9a68f2','#f277d2','#ff8574','#ffbd62','#b878e6'],['#b574f4','#ff80bf','#ff9552','#ffcb52','#c884ea'],['#b48cff','#ff97cc','#ffab6e','#ffd970','#e79ee0'],['#24105f','#8f319d','#ff6a90','#ffcb6b','#3d2596']].map(a=>a.map(C));
+const PAL=[['#ac93fb','#f2a2e4','#ffa48c','#ffd18a','#a9a4f4'],['#c2a4fb','#ffadd3','#ffb073','#ffdc85','#b0b2f8'],['#c2b2ff','#ffc0dc','#ffc695','#ffe6a0','#bccbfb'],['#24105f','#8f319d','#ff6a90','#ffcb6b','#3d2596']].map(a=>a.map(C));
 const SKY=`
 uniform vec3 cz,cm,ch,cs,cw;uniform vec3 sun;uniform float tm,dusk,sr,sk;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
