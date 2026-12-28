@@ -7,7 +7,7 @@ R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.CustomToneMapping;R.toneMappingE
 const cv=R.domElement;cv.setAttribute('aria-hidden','true');
 const C=h=>{const c=parseInt(h.slice(1),16);return new T.Vector3((c>>16)/255,(c>>8&255)/255,(c&255)/255)};
 /* patru momente: violet, răsărit, dimineață, apus. Pe rând: cer sus, cer mijloc, orizont, lumină, apă */
-const PAL=[['#7a78f5','#c98df6','#ff9ccb','#ffd0a0','#62c4ee'],['#8391ff','#e694f2','#ffb1a0','#ffdf8a','#55d6e4'],['#63b2ff','#c0b0ff','#ffc0dc','#ffeaa8','#74e6e6'],['#24105f','#8f319d','#ff6a90','#ffcb6b','#3d2596']].map(a=>a.map(C));
+const PAL=[['#9a68f2','#f277d2','#ff8574','#ffbd62','#b878e6'],['#b574f4','#ff80bf','#ff9552','#ffcb52','#c884ea'],['#b48cff','#ff97cc','#ffab6e','#ffd970','#e79ee0'],['#24105f','#8f319d','#ff6a90','#ffcb6b','#3d2596']].map(a=>a.map(C));
 const SKY=`
 uniform vec3 cz,cm,ch,cs,cw;uniform vec3 sun;uniform float tm,dusk,sr,sk;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -114,7 +114,7 @@ const S=[
 const E_={az:-62,el:2.4,s:3.7,m:1.15,t:[1.9,.95,0],d:3,sx:1,o:[.20,-.20]};
 let W=0,H=0,host=null,lv=1,tt=0,mx=0,my=0,px=0,py=0,roll=0,I=calm?9:0,lastX=9,bobT=9,li=-1;const tg=new T.Vector3(),ray=new T.Vector3();
 const size=()=>{if(!host)return;W=host.clientWidth;H=host.clientHeight;if(!W||!H)return;const pr=Math.min(devicePixelRatio||1,W<820?1.5:1.75,Math.sqrt(2.7e6/(W*H)))*lv;R.setPixelRatio(pr);R.setSize(W,H,false);const g=Math.min(pr*.8,1.15);bt.setSize(Math.max(8,W*g|0),Math.max(8,H*g|0));const k=pr*(small?.45:.55);rt.setSize(Math.max(8,W*k|0),Math.max(8,H*k|0));bu.px.value.set(1/rt.width,1/rt.height);cam.aspect=W/H};
-const ro=new ResizeObserver(size),attach=el=>{if(host===el)return;host&&ro.unobserve(host);host=el;el.append(cv);ro.observe(el);size()};
+let dz=0;const ro=new ResizeObserver(()=>{dz=1}),attach=el=>{if(host===el)return;host&&ro.unobserve(host);host=el;el.append(cv);ro.observe(el);size()};
 const drop=(x,z,a)=>{rip[ri].set(x,z,0,a);ri=(ri+1)%RP};
 /* atingerea apei face cercuri */
 const touch=(cx_,cy_,a)=>{const b=cv.getBoundingClientRect(),x=(cx_-b.left)/b.width*2-1,y=1-(cy_-b.top)/b.height*2;ray.set(x,y,.5).unproject(cam).sub(cam.position).normalize();if(ray.y>-.02)return;const t=-cam.position.y/ray.y;if(t<30)drop(cam.position.x+ray.x*t,cam.position.z+ray.z*t,a)};
@@ -123,6 +123,7 @@ addEventListener('pointerdown',e=>touch(e.clientX,e.clientY,1),{passive:true});
 
 /* p: 0..5 prin scenă; end: scena de la apus */
 function draw(p,dt,end){
+ if(dz){dz=0;size()} // redimensionarea golește imaginea, deci se face doar chiar înainte de desen
  if(!W)return;tt+=dt;su.tm.value=tt;for(const r of rip)r.z+=dt;const mob=W<=820;
  const i=Math.min(S.length-2,Math.floor(p)),u=ease(cl((p-i-.22)/.6)),a=end?E_:S[i],b=end?E_:S[i+1],L=k=>mix(a[k],b[k],u);
  if(!calm){px+=(mx-px)*Math.min(1,dt*2.6);py+=(my-py)*Math.min(1,dt*2.6)}
@@ -164,5 +165,5 @@ async function warm(){R.debug.checkShaderErrors=false;const all=[];scene.travers
  const gv=[shell2.visible,fill.visible];shell2.visible=fill.visible=true;const pz=()=>new Promise(r=>setTimeout(r,0)),st={r:rt,m:null};let t=performance.now();
  for(const k of['r','m']){sw(k);for(const[o]of all){o.visible=true;R.setRenderTarget(st[k]);R.render(scene,cam);o.visible=false;if(performance.now()-t>7){await pz();t=performance.now()}}}
  all.forEach(([o,v,f])=>{o.visible=v;o.frustumCulled=f});[shell2.visible,fill.visible]=gv;sw('m');R.setRenderTarget(null);draw(0,.001,false);await pz();I=calm?9:0;lastX=9;for(const r of rip)r.z=99}
-return{draw,warm,attach,size,cv,set lv(v){lv=v;size()},get lv(){return lv},replay(){I=0},get done(){return I>3.4}};
+return{draw,warm,attach,size,cv,set lv(v){lv=v;dz=1},get lv(){return lv},replay(){I=0},get done(){return I>3.4}};
 };
